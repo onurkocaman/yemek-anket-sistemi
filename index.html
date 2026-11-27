@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yemek Sipariş Uygulamalarının Performans Değerlendirmesi (AHP-TOPSIS)</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #16a34a;
+      --bg: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px 28px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.45rem;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+
+    .intro-box {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 28px 0 14px 0;
+    }
+
+    .question-block {
+      margin-bottom: 18px;
+      padding: 12px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #ffffff;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .question-block.error-highlight {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .question-label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+    }
+
+    .req {
+      color: var(--danger);
+      margin-left: 3px;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .radio-group.horizontal {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.93rem;
+    }
+
+    .radio-item input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    input[type="number"] {
+      width: 140px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    .info-card {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .info-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 0.96rem;
+      color: var(--primary);
+    }
+
+    .scale-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .scale-badge {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 0.85rem;
+    }
+
+    .criteria-list {
+      margin: 6px 0 0 0;
+      padding-left: 18px;
+    }
+
+    .criteria-list li {
+      margin-bottom: 4px;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 6px;
+      text-align: center;
+    }
+
+    thead th {
+      background: #e2e8f0;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .ahp-table td.crit-left {
+      text-align: right;
+      font-weight: 600;
+      padding-right: 10px;
+      width: 24%;
+      background: #f8fafc;
+    }
+
+    .ahp-table td.crit-right {
+      text-align: left;
+      font-weight: 600;
+      padding-left: 10px;
+      width: 24%;
+      background: #f8fafc;
+    }
+
+    .ahp-table td.radio-cell {
+      width: 5.77%;
+      cursor: pointer;
+    }
+
+    .ahp-table td.radio-cell:hover {
+      background: var(--primary-light);
+    }
+
+    .ahp-table td.center-col {
+      background: #f1f5f9;
+    }
+
+    .ahp-table input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    tr.row-error td {
+      background: var(--danger-bg) !important;
+      border-color: var(--danger) !important;
+    }
+
+    .topsis-table td.alt-name {
+      text-align: left;
+      font-weight: 600;
+      padding-left: 10px;
+      width: 25%;
+      background: #f8fafc;
+    }
+
+    .topsis-table select {
+      width: 64px;
+      padding: 6px 4px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 0.9rem;
+      text-align: center;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .topsis-table select.cell-error {
+      border: 2px solid var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .submit-area {
+      margin-top: 26px;
+      text-align: center;
+    }
+
+    .btn-submit {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 13px 34px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-submit:hover {
+      background: #1e40af;
+    }
+
+    .btn-submit:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .thank-you-screen {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .thank-you-screen h2 {
+      color: var(--success);
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 6px;
+      }
+
+      .container {
+        padding: 14px 8px;
+      }
+
+      h1 {
+        font-size: 1.15rem;
+      }
+
+      .ahp-table {
+        table-layout: fixed;
+        width: 100%;
+      }
+
+      .ahp-table thead th {
+        font-size: 0.65rem;
+        padding: 5px 1px;
+      }
+
+      .ahp-table td.crit-left {
+        width: 22%;
+        font-size: 0.64rem;
+        line-height: 1.15;
+        padding: 5px 3px;
+        word-break: break-word;
+      }
+
+      .ahp-table td.crit-right {
+        width: 22%;
+        font-size: 0.64rem;
+        line-height: 1.15;
+        padding: 5px 3px;
+        word-break: break-word;
+      }
+
+      .ahp-table td.radio-cell {
+        width: 6.22%;
+        padding: 6px 0;
+      }
+
+      .ahp-table input[type="radio"] {
+        width: 13px;
+        height: 13px;
+      }
+
+      .topsis-table {
+        table-layout: fixed;
+        width: 100%;
+      }
+
+      .topsis-table thead th {
+        font-size: 0.62rem;
+        line-height: 1.15;
+        padding: 5px 2px;
+        word-break: break-word;
+      }
+
+      .topsis-table td.alt-name {
+        width: 25%;
+        font-size: 0.66rem;
+        line-height: 1.15;
+        padding: 5px 3px;
+        word-break: break-word;
+      }
+
+      .topsis-table td {
+        padding: 5px 1px;
+      }
+
+      .topsis-table select {
+        width: 92%;
+        max-width: 44px;
+        padding: 4px 1px;
+        font-size: 0.72rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="surveyFormContainer">
+      <h1>Yemek Sipariş Uygulamalarının Performans Değerlendirmesi</h1>
+      <div class="subtitle">AHP-TOPSIS Yöntemi ile Çok Kriterli Karar Analizi Anketi</div>
+
+      <div class="intro-box">
+        Bu anket, yemek sipariş uygulamalarının performansını 5 ana kriter üzerinden değerlendirmeyi hedefler. Veriler,
+        <strong>AHP yöntemi</strong> ile kriter ağırlıklarını belirlemek ve <strong>TOPSIS yöntemi</strong> ile en iyi uygulamayı sıralamak için kullanılacaktır.<br />
+        <strong>Katılımınız için teşekkür ederiz. Tüm veriler anonim olarak toplanacaktır.</strong>
+      </div>
+
+      <form id="anketForm" novalidate>
+        <!-- BÖLÜM 1 -->
+        <div class="section-title">Bölüm 1: Katılımcı Profili</div>
+
+        <div class="question-block" id="q1Block">
+          <span class="question-label">1. Yemek sipariş uygulamalarını ne sıklıkla kullanırsınız?<span class="req">*</span></span>
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="siklik" value="Her gün" required /> Her gün</label>
+            <label class="radio-item"><input type="radio" name="siklik" value="Haftada birkaç kez" /> Haftada birkaç kez</label>
+            <label class="radio-item"><input type="radio" name="siklik" value="Ayda birkaç kez" /> Ayda birkaç kez</label>
+            <label class="radio-item"><input type="radio" name="siklik" value="Nadiren" /> Nadiren</label>
+            <label class="radio-item"><input type="radio" name="siklik" value="Hiç kullanmıyorum" /> Hiç kullanmıyorum</label>
+          </div>
+          <div class="error-msg" id="q1Error">Lütfen kullanım sıklığınızı seçiniz.</div>
+        </div>
+
+        <div class="question-block" id="q2Block">
+          <span class="question-label">2. En sık kullandığınız yemek sipariş uygulaması hangisidir?<span class="req">*</span></span>
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="uygulama" value="Yemeksepeti" required /> Yemeksepeti</label>
+            <label class="radio-item"><input type="radio" name="uygulama" value="Getir" /> Getir</label>
+            <label class="radio-item"><input type="radio" name="uygulama" value="Trendyol Go (Uber Eats)" /> Trendyol Go (Uber Eats)</label>
+            <label class="radio-item"><input type="radio" name="uygulama" value="Migros Yemek" /> Migros Yemek</label>
+            <label class="radio-item"><input type="radio" name="uygulama" value="Fuudy" /> Fuudy</label>
+          </div>
+          <div class="error-msg" id="q2Error">Lütfen en sık kullandığınız uygulamayı seçiniz.</div>
+        </div>
+
+        <div class="question-block" id="q3Block">
+          <label class="question-label" for="yasInput">3. Yaşınız:<span class="req">*</span></label>
+          <input type="number" id="yasInput" name="yas" min="15" max="99" placeholder="Örn: 22" required />
+          <div class="error-msg" id="q3Error">Lütfen geçerli bir yaş giriniz (15-99).</div>
+        </div>
+
+        <div class="question-block" id="q4Block">
+          <span class="question-label">4. Cinsiyetiniz:<span class="req">*</span></span>
+          <div class="radio-group horizontal">
+            <label class="radio-item"><input type="radio" name="cinsiyet" value="Erkek" required /> Erkek</label>
+            <label class="radio-item"><input type="radio" name="cinsiyet" value="Kadın" /> Kadın</label>
+          </div>
+          <div class="error-msg" id="q4Error">Lütfen cinsiyetinizi seçiniz.</div>
+        </div>
+
+        <!-- BÖLÜM 2 -->
+        <div class="section-title">Bölüm 2: AHP İkili Karşılaştırmalar (Kriterler)</div>
+
+        <div class="info-card">
+          <p style="margin: 0 0 8px 0;">
+            Aşağıda 5 kriter ikili olarak karşılaştırılmaktadır. Her satırda <strong>hangi kriterin diğerine göre daha önemli olduğunu ve ne ölçüde önemli olduğunu</strong> işaretleyiniz. (Ortadaki <strong>1</strong> iki kriterin eşit önemde olduğunu; sol veya sağ tarafa doğru <strong>3, 5, 7, 9</strong> değerleri o taraftaki kriterin daha önemli olduğunu gösterir.)
+          </p>
+          <div class="scale-grid">
+            <span class="scale-badge"><strong>1</strong> = Eşit Derecede Önemli</span>
+            <span class="scale-badge"><strong>3</strong> = Biraz Daha Önemli</span>
+            <span class="scale-badge"><strong>5</strong> = Oldukça Önemli</span>
+            <span class="scale-badge"><strong>7</strong> = Çok Daha Önemli</span>
+            <span class="scale-badge"><strong>9</strong> = Aşırı Derecede Önemli</span>
+          </div>
+          <h3>Kriterler ve Tanımları:</h3>
+          <ul class="criteria-list">
+            <li><strong>K1 - Teslimat Hızı:</strong> Siparişin verildikten sonra ne kadar sürede teslim edildiği.</li>
+            <li><strong>K2 - Uygulama Kullanım Kolaylığı:</strong> Uygulamanın arayüz tasarımı, sipariş süreci ve gezinme kolaylığı.</li>
+            <li><strong>K3 - Fiyat ve Kampanyalar:</strong> Yemek fiyatları, indirim kampanyaları ve teslimat ücreti uygunluğu.</li>
+            <li><strong>K4 - Restoran Çeşitliliği:</strong> Uygulama üzerinden erişilebilen restoran ve mutfak türlerinin zenginliği.</li>
+            <li><strong>K5 - Müşteri Desteği:</strong> Sorun ve şikayetlerin çözümünde sunulan destek kalitesi ve hızı.</li>
+          </ul>
+        </div>
+
+        <p style="font-weight: 600; margin-bottom: 8px;">
+          Lütfen aşağıdaki ikili karşılaştırmalarda, hangi kriterin ne kadar önemli olduğunu işaretleyiniz:<span class="req">*</span>
+        </p>
+
+        <div class="table-wrapper" id="ahpWrapper">
+          <table class="ahp-table">
+            <thead>
+              <tr>
+                <th>Kriter (Sol)</th>
+                <th>9</th>
+                <th>7</th>
+                <th>5</th>
+                <th>3</th>
+                <th>1</th>
+                <th>3</th>
+                <th>5</th>
+                <th>7</th>
+                <th>9</th>
+                <th>Kriter (Sağ)</th>
+              </tr>
+            </thead>
+            <tbody id="ahpBody"></tbody>
+          </table>
+        </div>
+        <div class="error-msg" id="ahpError">Lütfen ikili karşılaştırma tablosundaki tüm satırları eksiksiz işaretleyiniz.</div>
+
+        <!-- BÖLÜM 3 -->
+        <div class="section-title">Bölüm 3: TOPSIS Alternatif Performans Değerlendirmesi</div>
+
+        <div class="info-card">
+          <p style="margin: 0 0 8px 0;">
+            Aşağıdaki tabloda her yemek sipariş uygulamasını beş kriter açısından <strong>1 ile 5 arasında</strong> puanlayınız.
+          </p>
+          <div class="scale-grid">
+            <span class="scale-badge"><strong>1</strong> = Çok Düşük / Yetersiz</span>
+            <span class="scale-badge"><strong>2</strong> = Düşük</span>
+            <span class="scale-badge"><strong>3</strong> = Orta / Yeterli</span>
+            <span class="scale-badge"><strong>4</strong> = Yüksek</span>
+            <span class="scale-badge"><strong>5</strong> = Çok Yüksek / Mükemmel</span>
+          </div>
+          <h3>Kriter Tanımları ve Değerlendirme Soruları (Fayda Kriterleri):</h3>
+          <ul class="criteria-list">
+            <li><strong>K1 - Teslimat Hızı:</strong> Siparişin tahmini ve gerçek teslimat süresinin kısalığı. <em>(Bu uygulama, siparişlerin hızlı ve zamanında teslim edilmesini sağlamada ne ölçüde başarılıdır?)</em></li>
+            <li><strong>K2 - Uygulama Kullanım Kolaylığı:</strong> Arayüzün anlaşılırlığı, sipariş akışının rahatlığı. <em>(Kullanıcıya ne ölçüde pratik bir deneyim sunmaktadır?)</em></li>
+            <li><strong>K3 - Fiyat ve Kampanyalar:</strong> Yemek fiyatı rekabetçiliği, indirim ve kampanya sıklığı. <em>(Kullanıcıya ne ölçüde ekonomik avantaj sağlamaktadır?)</em></li>
+            <li><strong>K4 - Restoran Çeşitliliği:</strong> Farklı mutfak ve restoran seçeneği zenginliği. <em>(Ne ölçüde geniş bir yelpaze sunmaktadır?)</em></li>
+            <li><strong>K5 - Müşteri Desteği:</strong> Sorun çözme hızı, iletişim kanallarının yeterliliği. <em>(Yaşanan sorun ve şikayetlerin çözümünde ne ölçüde hızlı ve etkili bir destek sunmaktadır?)</em></li>
+          </ul>
+        </div>
+
+        <p style="font-weight: 600; margin-bottom: 8px;">Puanlama Tablosu (Tüm hücrelerin doldurulması zorunludur):<span class="req">*</span></p>
+
+        <div class="table-wrapper" id="topsisWrapper">
+          <table class="topsis-table">
+            <thead>
+              <tr>
+                <th>Alternatif</th>
+                <th>Teslimat Hızı (K1)</th>
+                <th>Kullanım Kolaylığı (K2)</th>
+                <th>Fiyat ve Kampanyalar (K3)</th>
+                <th>Restoran Çeşitliliği (K4)</th>
+                <th>Müşteri Desteği (K5)</th>
+              </tr>
+            </thead>
+            <tbody id="topsisBody"></tbody>
+          </table>
+        </div>
+        <div class="error-msg" id="topsisError">Lütfen tüm uygulamalar için 5 kriterin tamamını 1 ile 5 arasında puanlayınız.</div>
+
+        <div class="submit-area">
+          <button type="submit" class="btn-submit" id="submitBtn">Anketi Gönder</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="thank-you-screen" id="thankYouScreen">
+      <h2>Anketimize Katıldığınız İçin Teşekkür Ederiz!</h2>
+      <p>Yanıtlarınız başarıyla kaydedilmiştir. Verileriniz yalnızca akademik amaçlarla kullanılacak ve kesinlikle anonim tutulacaktır.</p>
+    </div>
+  </div>
+
+  <script>
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzp2ZoqQ5IHYxSpJAMN1KS9DRes6P1xDk-CtpzE8BU8yrJkXvNndXAAE9dNfQPfb85dxQ/exec";
+
+    const ahpPairs = [
+      { id: "p01", i: 0, j: 1, left: "Teslimat Hızı", right: "Uygulama Kullanım Kolaylığı" },
+      { id: "p02", i: 0, j: 2, left: "Teslimat Hızı", right: "Fiyat ve Kampanyalar" },
+      { id: "p03", i: 0, j: 3, left: "Teslimat Hızı", right: "Restoran Çeşitliliği" },
+      { id: "p04", i: 0, j: 4, left: "Teslimat Hızı", right: "Müşteri Desteği" },
+      { id: "p12", i: 1, j: 2, left: "Uygulama Kullanım Kolaylığı", right: "Fiyat ve Kampanyalar" },
+      { id: "p13", i: 1, j: 3, left: "Uygulama Kullanım Kolaylığı", right: "Restoran Çeşitliliği" },
+      { id: "p14", i: 1, j: 4, left: "Uygulama Kullanım Kolaylığı", right: "Müşteri Desteği" },
+      { id: "p23", i: 2, j: 3, left: "Fiyat ve Kampanyalar", right: "Restoran Çeşitliliği" },
+      { id: "p24", i: 2, j: 4, left: "Fiyat ve Kampanyalar", right: "Müşteri Desteği" },
+      { id: "p34", i: 3, j: 4, left: "Restoran Çeşitliliği", right: "Müşteri Desteği" }
+    ];
+
+    const scaleColumns = [
+      { label: "9", val: 9 },
+      { label: "7", val: 7 },
+      { label: "5", val: 5 },
+      { label: "3", val: 3 },
+      { label: "1", val: 1, center: true },
+      { label: "3", val: 1 / 3 },
+      { label: "5", val: 1 / 5 },
+      { label: "7", val: 1 / 7 },
+      { label: "9", val: 1 / 9 }
+    ];
+
+    const alternatives = [
+      { code: "A1", name: "A1: Yemeksepeti" },
+      { code: "A2", name: "A2: Getir" },
+      { code: "A3", name: "A3: Trendyol Go (Uber Eats)" },
+      { code: "A4", name: "A4: Migros Yemek" },
+      { code: "A5", name: "A5: Fuudy" }
+    ];
+
+    const ahpBody = document.getElementById("ahpBody");
+    ahpPairs.forEach((pair) => {
+      const tr = document.createElement("tr");
+      tr.id = "row_" + pair.id;
+
+      let cellsHtml = `<td class="crit-left">${pair.left}</td>`;
+      scaleColumns.forEach((col, idx) => {
+        const cls = col.center ? "radio-cell center-col" : "radio-cell";
+        cellsHtml += `
+          <td class="${cls}" onclick="selectAhpCell('${pair.id}', ${idx})">
+            <input type="radio" name="ahp_${pair.id}" id="ahp_${pair.id}_${idx}" value="${col.val}" />
+          </td>`;
+      });
+      cellsHtml += `<td class="crit-right">${pair.right}</td>`;
+      tr.innerHTML = cellsHtml;
+      ahpBody.appendChild(tr);
+    });
+
+    function selectAhpCell(pairId, idx) {
+      const radio = document.getElementById(`ahp_${pairId}_${idx}`);
+      if (radio) {
+        radio.checked = true;
+        document.getElementById("row_" + pairId).classList.remove("row-error");
+      }
+    }
+
+    const topsisBody = document.getElementById("topsisBody");
+    alternatives.forEach((alt) => {
+      const tr = document.createElement("tr");
+      let rowHtml = `<td class="alt-name">${alt.name}</td>`;
+      for (let k = 1; k <= 5; k++) {
+        rowHtml += `
+          <td>
+            <select id="topsis_${alt.code}_K${k}" name="topsis_${alt.code}_K${k}" onchange="this.classList.remove('cell-error')">
+              <option value="">Seç</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </td>`;
+      }
+      tr.innerHTML = rowHtml;
+      topsisBody.appendChild(tr);
+    });
+
+    function calculateAHP(pairValues) {
+      const n = 5;
+      const matrix = Array.from({ length: n }, () => Array(n).fill(1));
+      ahpPairs.forEach((p, idx) => {
+        const v = pairValues[idx];
+        matrix[p.i][p.j] = v;
+        matrix[p.j][p.i] = 1 / v;
+      });
+
+      const geoMeans = matrix.map((row) => Math.pow(row.reduce((a, b) => a * b, 1), 1 / n));
+      const sumGeo = geoMeans.reduce((a, b) => a + b, 0);
+      const weights = geoMeans.map((g) => g / sumGeo);
+
+      let lambdaMax = 0;
+      for (let i = 0; i < n; i++) {
+        let rowSum = 0;
+        for (let j = 0; j < n; j++) rowSum += matrix[i][j] * weights[j];
+        lambdaMax += rowSum / weights[i];
+      }
+      lambdaMax /= n;
+      const ci = (lambdaMax - n) / (n - 1);
+      const ri = 1.12;
+      const cr = ci / ri;
+
+      return { weights, cr };
+    }
+
+    function calculateTOPSIS(scoresMatrix, weights) {
+      const m = 5;
+      const n = 5;
+      const denom = Array(n).fill(0);
+      for (let j = 0; j < n; j++) {
+        let s = 0;
+        for (let i = 0; i < m; i++) s += Math.pow(scoresMatrix[i][j], 2);
+        denom[j] = Math.sqrt(s) || 1;
+      }
+
+      const weighted = Array.from({ length: m }, (_, i) =>
+        Array.from({ length: n }, (_, j) => (scoresMatrix[i][j] / denom[j]) * weights[j])
+      );
+
+      const idealPos = Array.from({ length: n }, (_, j) => Math.max(...weighted.map((r) => r[j])));
+      const idealNeg = Array.from({ length: n }, (_, j) => Math.min(...weighted.map((r) => r[j])));
+
+      return weighted.map((row) => {
+        let dPos = 0;
+        let dNeg = 0;
+        for (let j = 0; j < n; j++) {
+          dPos += Math.pow(row[j] - idealPos[j], 2);
+          dNeg += Math.pow(row[j] - idealNeg[j], 2);
+        }
+        dPos = Math.sqrt(dPos);
+        dNeg = Math.sqrt(dNeg);
+        return dPos + dNeg === 0 ? 0 : dNeg / (dPos + dNeg);
+      });
+    }
+
+    document.getElementById("anketForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      document.querySelectorAll(".error-highlight").forEach((el) => el.classList.remove("error-highlight"));
+      document.querySelectorAll(".row-error").forEach((el) => el.classList.remove("row-error"));
+      document.querySelectorAll(".cell-error").forEach((el) => el.classList.remove("cell-error"));
+      document.querySelectorAll(".error-msg").forEach((el) => (el.style.display = "none"));
+
+      const siklik = document.querySelector('input[name="siklik"]:checked');
+      if (!siklik) {
+        const b = document.getElementById("q1Block");
+        b.classList.add("error-highlight");
+        document.getElementById("q1Error").style.display = "block";
+        b.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      const uygulama = document.querySelector('input[name="uygulama"]:checked');
+      if (!uygulama) {
+        const b = document.getElementById("q2Block");
+        b.classList.add("error-highlight");
+        document.getElementById("q2Error").style.display = "block";
+        b.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      const yasVal = parseInt(document.getElementById("yasInput").value, 10);
+      if (!yasVal || yasVal < 15 || yasVal > 99) {
+        const b = document.getElementById("q3Block");
+        b.classList.add("error-highlight");
+        document.getElementById("q3Error").style.display = "block";
+        b.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      const cinsiyet = document.querySelector('input[name="cinsiyet"]:checked');
+      if (!cinsiyet) {
+        const b = document.getElementById("q4Block");
+        b.classList.add("error-highlight");
+        document.getElementById("q4Error").style.display = "block";
+        b.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      const pairValues = [];
+      let firstMissingAhpRow = null;
+      ahpPairs.forEach((p) => {
+        const checked = document.querySelector(`input[name="ahp_${p.id}"]:checked`);
+        if (!checked) {
+          const row = document.getElementById("row_" + p.id);
+          row.classList.add("row-error");
+          if (!firstMissingAhpRow) firstMissingAhpRow = row;
+        } else {
+          pairValues.push(parseFloat(checked.value));
+        }
+      });
+
+      if (firstMissingAhpRow) {
+        document.getElementById("ahpError").style.display = "block";
+        firstMissingAhpRow.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      const scoresMatrix = [];
+      let firstMissingTopsisCell = null;
+      alternatives.forEach((alt) => {
+        const rowScores = [];
+        for (let k = 1; k <= 5; k++) {
+          const sel = document.getElementById(`topsis_${alt.code}_K${k}`);
+          if (!sel.value) {
+            sel.classList.add("cell-error");
+            if (!firstMissingTopsisCell) firstMissingTopsisCell = sel;
+          } else {
+            rowScores.push(parseInt(sel.value, 10));
+          }
+        }
+        scoresMatrix.push(rowScores);
+      });
+
+      if (firstMissingTopsisCell) {
+        document.getElementById("topsisError").style.display = "block";
+        firstMissingTopsisCell.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      const { weights, cr } = calculateAHP(pairValues);
+      const topsisCi = calculateTOPSIS(scoresMatrix, weights);
+
+      const payload = {
+        tarih: new Date().toISOString(),
+        siklik: siklik.value,
+        uygulama: uygulama.value,
+        yas: yasVal,
+        cinsiyet: cinsiyet.value,
+        ahp_ikili: pairValues.map((v) => Number(v.toFixed(4))),
+        ahp_agirliklar: weights.map((w) => Number(w.toFixed(4))),
+        ahp_cr: Number(cr.toFixed(4)),
+        topsis_puanlar: scoresMatrix.flat(),
+        topsis_ci: topsisCi.map((c) => Number(c.toFixed(4)))
+      };
+
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Kaydediliyor...";
+
+      if (GOOGLE_SCRIPT_URL) {
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        } catch (err) {
+          console.error("Gönderim hatası:", err);
+        }
+      }
+
+      document.getElementById("surveyFormContainer").style.display = "none";
+      document.getElementById("thankYouScreen").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>
